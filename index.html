@@ -290,6 +290,8 @@
           <option value="advanced">Lvl: Advanced</option>
         </select>
 
+        <button id="topbar-user" onclick="Auth.logout()" title="Log out" class="max-w-[120px] truncate px-2.5 py-2 rounded-xl bg-void-800 hover:bg-void-700 border border-purple-400/20 text-xs font-mono text-starlight-secondary hover:text-white transition"></button>
+
         <!-- Bookmarks Route Button -->
         <a href="#/bookmarks" aria-label="Saved Bookmarks & Logbook" class="relative p-2 rounded-xl bg-void-800 hover:bg-void-700 border border-purple-400/20 text-starlight-secondary hover:text-white transition">
           <svg class="w-4 h-4 text-fuchsia-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1973,14 +1975,133 @@ Setting $a \\rightarrow \\infty$ ($E = 0$) yields local parabolic escape velocit
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
 
+
+    /* ==========================================================================
+       ACCOUNTS (browser-only): login / create account / per-user saved history.
+       GitHub Pages has no server, so users + progress live in this browser's
+       localStorage. Passwords are salted + PBKDF2-hashed, never stored as text.
+       ========================================================================== */
+    const Auth = (() => {
+      const USERS = 'universe_users', SESSION = 'universe_session';
+      const KEYS = ['level', 'read_topics', 'bookmarks', 'recent', 'notes', 'quiz_stats', 'streak'].map((k) => 'universe_' + k);
+      const users = () => { try { return JSON.parse(localStorage.getItem(USERS) || '{}'); } catch (_) { return {}; } };
+      const toHex = (b) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
+      async function hash(pw, saltHex) {
+        if (!window.crypto || !crypto.subtle) throw new Error('Secure login needs HTTPS. Open the site from its github.io link.');
+        const salt = new Uint8Array(saltHex.match(/../g).map((h) => parseInt(h, 16)));
+        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+        return toHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256));
+      }
+      const api = { current: localStorage.getItem(SESSION), skipSave: false };
+      if (api.current && !users()[api.current]) api.current = null;
+
+      api.signup = async (name, pw) => {
+        const u = name.trim().toLowerCase();
+        if (!/^[a-z0-9_]{3,20}$/.test(u)) throw new Error('Username: 3-20 letters, numbers or underscores.');
+        if (pw.length < 6) throw new Error('Password must be at least 6 characters.');
+        const all = users();
+        if (all[u]) throw new Error('That username is already taken on this device.');
+        const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+        all[u] = { salt, hash: await hash(pw, salt), created: Date.now() };
+        localStorage.setItem(USERS, JSON.stringify(all));
+        localStorage.setItem(SESSION, u);
+        location.reload();
+      };
+      api.login = async (name, pw) => {
+        const u = name.trim().toLowerCase(), rec = users()[u];
+        if (!rec || (await hash(pw, rec.salt)) !== rec.hash) throw new Error('Wrong username or password.');
+        localStorage.setItem(SESSION, u);
+        location.reload();
+      };
+      api.logout = () => { persistState(); localStorage.removeItem(SESSION); location.reload(); };
+
+      api.exportData = () => {
+        persistState();
+        const data = {};
+        KEYS.forEach((k) => { const v = localStorage.getItem(k + ':' + api.current); if (v !== null) data[k] = v; });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'universe', user: api.current, data }, null, 2)], { type: 'application/json' }));
+        a.download = 'universe-progress-' + api.current + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      api.importData = (file) => file.text().then((t) => {
+        const j = JSON.parse(t);
+        if (j.app !== 'universe' || !j.data) throw new Error('bad file');
+        api.skipSave = true; // stop the page-unload save from overwriting what we import
+        KEYS.forEach((k) => { if (typeof j.data[k] === 'string') localStorage.setItem(k + ':' + api.current, j.data[k]); });
+        location.reload();
+      }).catch(() => alert('That file is not a valid UNIVERSE progress export.'));
+
+      api.showGate = () => {
+        let mode = 'login';
+        const st = document.createElement('style');
+        st.textContent = '@keyframes uvIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}@keyframes uvGlow{0%,100%{opacity:.55}50%{opacity:1}}';
+        document.head.appendChild(st);
+        const box = document.createElement('div');
+        box.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto';
+        box.style.cssText = 'background:radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 14%,#e9d5ff,transparent),radial-gradient(1px 1px at 34% 68%,#fff,transparent),radial-gradient(1px 1px at 88% 72%,#f5d0fe,transparent),radial-gradient(1.5px 1.5px at 56% 40%,#fff,transparent),radial-gradient(1px 1px at 6% 86%,#e9d5ff,transparent),radial-gradient(60% 50% at 20% 15%,rgba(124,58,237,.30),transparent),radial-gradient(55% 45% at 85% 90%,rgba(192,38,211,.24),transparent),#07050f';
+        document.body.appendChild(box);
+        const inp = 'class="w-full px-3 py-2.5 rounded-xl bg-void-900 border border-purple-400/20 text-sm text-starlight-primary focus:outline-none focus:border-fuchsia-400" style="padding-right:3.2rem"';
+        const tab = (m, label) => `<button type="button" data-mode="${m}" class="${mode === m ? 'px-3 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-sm font-semibold' : 'px-3 py-2 rounded-xl text-sm text-starlight-secondary hover:text-white transition'}">${label}</button>`;
+        const pwField = (id, ph, ac) => `<div style="position:relative"><input id="${id}" ${inp} type="password" placeholder="${ph}" autocomplete="${ac}" required /><button type="button" data-eye="${id}" tabindex="-1" class="text-[10px] font-mono text-starlight-muted hover:text-white" style="position:absolute;right:.8rem;top:50%;transform:translateY(-50%)">SHOW</button></div>`;
+        const strength = (pw) => [pw.length >= 8, /[a-z]/.test(pw) && /[A-Z]/.test(pw), /\d/.test(pw), /[^A-Za-z0-9]/.test(pw)].filter(Boolean).length;
+        const draw = (err) => {
+          const signup = mode === 'signup';
+          box.innerHTML = `
+            <form id="auth-form" class="solid-card rounded-3xl p-6 sm:p-8 w-full max-w-md space-y-4" style="animation:uvIn .5s ease both;backdrop-filter:blur(12px);box-shadow:0 0 60px rgba(168,85,247,.18)">
+              <div class="text-center">
+                <div class="text-3xl text-fuchsia-300" style="animation:uvGlow 3s ease-in-out infinite">✦</div>
+                <h1 class="font-syne font-extrabold text-3xl brand-gradient-text mt-1">UNIVERSE</h1>
+                <p class="text-sm text-starlight-secondary mt-1">${signup ? 'Create your explorer account' : 'Welcome back, explorer'}</p>
+                <p class="text-[10px] font-mono uppercase tracking-widest text-starlight-muted mt-2">Reading history · Bookmarks · Notes · Quiz scores</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2">${tab('login', 'Log in')}${tab('signup', 'Create account')}</div>
+              <input id="auth-user" ${inp} placeholder="Username" autocomplete="username" required />
+              ${pwField('auth-pass', 'Password', signup ? 'new-password' : 'current-password')}
+              ${signup ? pwField('auth-pass2', 'Confirm password', 'new-password') + `<div><div class="grid gap-2" style="grid-template-columns:repeat(4,1fr)">${[0, 1, 2, 3].map((i) => `<div data-bar="${i}" style="height:4px;border-radius:4px;background:rgba(192,132,252,.18)"></div>`).join('')}</div><div id="auth-hint" class="text-[10px] font-mono text-starlight-muted mt-1">Use 8+ characters, mixed case, a number and a symbol for a strong password.</div></div>` : ''}
+              <div id="auth-err" class="text-xs text-rose-300" style="min-height:1rem">${err || ''}</div>
+              <button id="auth-go" type="submit" class="w-full px-3 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-sm font-semibold">${signup ? 'Create account' : 'Log in'}</button>
+              <p class="text-[10px] font-mono text-starlight-muted leading-snug text-center">Accounts are saved in this browser only. Use Export in the Cosmic Logbook to move your progress to another device.</p>
+            </form>`;
+          box.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode; draw(); }));
+          box.querySelectorAll('[data-eye]').forEach((b) => b.addEventListener('click', () => {
+            const f = box.querySelector('#' + b.dataset.eye), show = f.type === 'password';
+            f.type = show ? 'text' : 'password'; b.textContent = show ? 'HIDE' : 'SHOW';
+          }));
+          if (signup) box.querySelector('#auth-pass').addEventListener('input', (e) => {
+            const n = strength(e.target.value), col = ['#fb7185', '#fb923c', '#facc15', '#34d399'][Math.max(n - 1, 0)];
+            box.querySelectorAll('[data-bar]').forEach((bar, i) => { bar.style.background = i < n ? col : 'rgba(192,132,252,.18)'; });
+            box.querySelector('#auth-hint').textContent = e.target.value ? ['Too weak', 'Weak', 'Okay', 'Good', 'Strong'][n] : 'Use 8+ characters, mixed case, a number and a symbol for a strong password.';
+          });
+          box.querySelector('#auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const u = box.querySelector('#auth-user').value, pw = box.querySelector('#auth-pass').value, go = box.querySelector('#auth-go');
+            go.disabled = true; go.textContent = 'Please wait…';
+            try {
+              if (signup && pw !== box.querySelector('#auth-pass2').value) throw new Error('Passwords do not match.');
+              await (signup ? api.signup(u, pw) : api.login(u, pw));
+            } catch (er) { box.querySelector('#auth-err').textContent = er.message; go.disabled = false; go.textContent = signup ? 'Create account' : 'Log in'; }
+          });
+          box.querySelector('#auth-user').focus();
+        };
+        draw();
+      };
+      return api;
+    })();
+    const UStore = {
+      get: (k) => localStorage.getItem(Auth.current ? k + ':' + Auth.current : k),
+      set: (k, v) => { if (Auth.current && !Auth.skipSave) localStorage.setItem(k + ':' + Auth.current, v); }
+    };
+
     const STATE = {
-      level: localStorage.getItem('universe_level') || 'beginner',
-      readTopics: JSON.parse(localStorage.getItem('universe_read_topics') || '["what-is-space"]'),
-      bookmarks: JSON.parse(localStorage.getItem('universe_bookmarks') || '["sun", "sagittarius-a-star", "jwst"]'),
-      recentTopics: JSON.parse(localStorage.getItem('universe_recent') || '["what-is-space", "sun"]'),
-      notes: JSON.parse(localStorage.getItem('universe_notes') || '{}'),
-      quizStats: JSON.parse(localStorage.getItem('universe_quiz_stats') || '{"completed": 0, "bestScore": 0}'),
-      streak: JSON.parse(localStorage.getItem('universe_streak') || '{"days": 3, "lastDate": ""}'),
+      level: UStore.get('universe_level') || 'beginner',
+      readTopics: JSON.parse(UStore.get('universe_read_topics') || '["what-is-space"]'),
+      bookmarks: JSON.parse(UStore.get('universe_bookmarks') || '["sun", "sagittarius-a-star", "jwst"]'),
+      recentTopics: JSON.parse(UStore.get('universe_recent') || '["what-is-space", "sun"]'),
+      notes: JSON.parse(UStore.get('universe_notes') || '{}'),
+      quizStats: JSON.parse(UStore.get('universe_quiz_stats') || '{"completed": 0, "bestScore": 0}'),
+      streak: JSON.parse(UStore.get('universe_streak') || '{"days": 3, "lastDate": ""}'),
       qualityTier: prefersReducedMotion ? 'low' : (isMobile ? 'medium' : 'high'),
       liveCache: {
         iss: { status: 'Simulated', lat: '+28.412° N', lon: '+73.856° E', alt: '418.4 km', vel: '27,584 km/h', updated: 'Fallback Ephemeris' },
@@ -2017,12 +2138,12 @@ Setting $a \\rightarrow \\infty$ ($E = 0$) yields local parabolic escape velocit
     };
 
     function persistState() {
-      localStorage.setItem('universe_level', STATE.level);
-      localStorage.setItem('universe_read_topics', JSON.stringify(STATE.readTopics));
-      localStorage.setItem('universe_bookmarks', JSON.stringify(STATE.bookmarks));
-      localStorage.setItem('universe_recent', JSON.stringify(STATE.recentTopics));
-      localStorage.setItem('universe_notes', JSON.stringify(STATE.notes));
-      localStorage.setItem('universe_quiz_stats', JSON.stringify(STATE.quizStats));
+      UStore.set('universe_level', STATE.level);
+      UStore.set('universe_read_topics', JSON.stringify(STATE.readTopics));
+      UStore.set('universe_bookmarks', JSON.stringify(STATE.bookmarks));
+      UStore.set('universe_recent', JSON.stringify(STATE.recentTopics));
+      UStore.set('universe_notes', JSON.stringify(STATE.notes));
+      UStore.set('universe_quiz_stats', JSON.stringify(STATE.quizStats));
       updateShellChrome();
     }
 
@@ -2031,7 +2152,7 @@ Setting $a \\rightarrow \\infty$ ($E = 0$) yields local parabolic escape velocit
       if (STATE.streak.lastDate !== today) {
         STATE.streak.days = (STATE.streak.days || 0) + 1;
         STATE.streak.lastDate = today;
-        localStorage.setItem('universe_streak', JSON.stringify(STATE.streak));
+        UStore.set('universe_streak', JSON.stringify(STATE.streak));
       }
     }
 
@@ -2085,7 +2206,7 @@ Setting $a \\rightarrow \\infty$ ($E = 0$) yields local parabolic escape velocit
         const res = await fetch('https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY');
         if (res.ok) {
           const apod = await res.json();
-          if (apod.media_type === 'image' && apod.url) {
+          if (apod.media_type === 'image' && apod.url && !apod.copyright) {
             STATE.liveCache.apod = {
               status: 'Live',
               title: apod.title,
@@ -4667,9 +4788,9 @@ function toggleOrreryScale() {
               <h1 class="font-syne font-extrabold text-2xl sm:text-4xl brand-gradient-text mt-1">Cosmic Logbook &amp; Study Notes</h1>
               <p class="text-sm text-starlight-secondary mt-1">Manage your bookmarked topics, personal research notes, and reading mastery across all 11 domains.</p>
             </div>
-            <button onclick="resetStudyProgress()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-xs font-mono text-rose-300 transition">
+            <div class="flex flex-wrap gap-2"><button onclick="Auth.exportData()" class="px-3.5 py-2 rounded-xl bg-void-900 border border-purple-400/30 text-xs font-mono text-purple-300 hover:bg-void-800/70 transition">Export Progress</button><button onclick="this.nextElementSibling.click()" class="px-3.5 py-2 rounded-xl bg-void-900 border border-purple-400/30 text-xs font-mono text-purple-300 hover:bg-void-800/70 transition">Import Progress</button><input type="file" accept="application/json,.json" class="hidden" onchange="if (this.files[0]) Auth.importData(this.files[0])" /><button onclick="resetStudyProgress()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-xs font-mono text-rose-300 transition">
               Reset Reading Progress
-            </button>
+            </button></div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -4799,6 +4920,9 @@ function toggleOrreryScale() {
     window.addEventListener('pagehide', () => persistState());
 
     window.addEventListener('DOMContentLoaded', () => {
+      if (!Auth.current) { Auth.showGate(); return; }
+      const who = document.getElementById('topbar-user');
+      if (who) who.textContent = Auth.current + ' · Log out';
       updateStreak();
       initBackgroundStarfield();
       if (!window.location.hash) {
