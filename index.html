@@ -231,10 +231,9 @@ html{scroll-behavior:smooth}
 #main-viewport>*{animation:agRise .8s cubic-bezier(.2,.8,.2,1) both}
 #main-viewport>*:nth-child(2){animation-delay:.08s}#main-viewport>*:nth-child(3){animation-delay:.16s}
 #main-viewport>*:nth-child(4){animation-delay:.24s}#main-viewport>*:nth-child(5){animation-delay:.32s}#main-viewport>*:nth-child(n+6){animation-delay:.4s}
-.grid>.solid-card{animation:agFloat 7s ease-in-out infinite;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
-.grid>.solid-card:nth-child(2n){animation-duration:8.6s;animation-delay:-2.2s}
-.grid>.solid-card:nth-child(3n){animation-duration:9.8s;animation-delay:-4.5s}
-.grid>.solid-card:hover{animation-play-state:paused;transform:translateY(-8px) scale(1.015);box-shadow:0 22px 60px rgba(168,85,247,.28)}
+.grid>.solid-card{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.rounded-3xl{border-radius:1.1rem!important}
+.grid>.solid-card:hover{transform:translateY(-4px);box-shadow:0 16px 44px rgba(168,85,247,.22)}
 .nav-pill{transition:translate .3s cubic-bezier(.2,.8,.2,1),background-color .2s,color .2s}
 .nav-pill:hover{translate:5px 0}
 .ag-orb{position:absolute;border-radius:50%;filter:blur(60px);animation:agDrift 18s ease-in-out infinite;translate:calc(var(--mx,0)*-40px) calc(var(--my,0)*-40px);transition:translate .6s ease-out}
@@ -262,13 +261,7 @@ html{scroll-behavior:smooth}
         </button>
 
         <a href="#/dashboard" class="flex items-center gap-2.5 group">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-105 transition-transform">
-            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="4"/>
-              <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-24 12 12)"/>
-              <circle cx="18.5" cy="8.5" r="1.2" fill="currentColor"/>
-            </svg>
-          </div>
+          <div class="w-10 h-10 flex items-center justify-center group-hover:scale-105 transition-transform"><svg viewBox="0 0 48 48" width="40" height="40" aria-label="Antariksh logo"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset=".55" stop-color="#e879f9"/><stop offset="1" stop-color="#38bdf8"/></linearGradient><radialGradient id="lgB"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e879f9" stop-opacity="0"/></radialGradient></defs><circle cx="24" cy="24" r="14" fill="url(#lgB)" opacity=".4"/><circle cx="24" cy="24" r="17" fill="none" stroke="url(#lgA)" stroke-width="1.4" opacity=".85"/><g transform="rotate(-28 24 24)"><ellipse cx="24" cy="24" rx="21" ry="8" fill="none" stroke="url(#lgA)" stroke-width="1.5"/><circle r="2.3" fill="#fff"><animateMotion dur="7s" repeatCount="indefinite" path="M45,24 a21,8 0 1,0 -42,0 a21,8 0 1,0 42,0"/></circle></g><circle cx="24" cy="24" r="6.5" fill="url(#lgA)"/><circle cx="21.8" cy="21.8" r="2" fill="#fff" opacity=".7"/></svg></div>
           <div>
             <span class="brand-dev font-extrabold text-xl sm:text-2xl text-starlight-primary" title="Antariksh">अंतरिक्ष</span>
             <span class="hidden sm:inline-block ml-1.5 text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-400/25">MISSION CONTROL</span>
@@ -364,6 +357,9 @@ html{scroll-behavior:smooth}
                 <span class="flex items-center gap-2.5"><span>🪐</span> 3D Solar Cinema</span>
                 <span class="text-[10px] font-mono text-fuchsia-300">HDR</span>
               </a>
+              <a href="#/live" data-route="live" class="nav-pill flex items-center justify-between px-3 py-2 rounded-xl text-starlight-secondary hover:text-white hover:bg-purple-500/15 transition"><span class="flex items-center gap-2.5"><span>📡</span> Live Sky Events</span><span class="text-[10px] font-mono text-emerald-300">LIVE</span></a>
+              <a href="#/deep" data-route="deep" class="nav-pill flex items-center justify-between px-3 py-2 rounded-xl text-starlight-secondary hover:text-white hover:bg-purple-500/15 transition"><span class="flex items-center gap-2.5"><span>🌌</span> Deep Space 3D</span><span class="text-[10px] font-mono text-emerald-300">3D</span></a>
+              <a href="#/progress" data-route="progress" class="nav-pill flex items-center justify-between px-3 py-2 rounded-xl text-starlight-secondary hover:text-white hover:bg-purple-500/15 transition"><span class="flex items-center gap-2.5"><span>📈</span> My Progress</span></a>
               <a href="#/sky" data-route="sky" class="nav-pill flex items-center justify-between px-3 py-2 rounded-xl text-starlight-secondary hover:text-white hover:bg-purple-500/15 transition">
                 <span class="flex items-center gap-2.5"><span>✦</span> Night Sky &amp; Catalogs</span>
                 <span class="text-[10px] font-mono text-purple-300">88+110</span>
@@ -2011,7 +2007,7 @@ Setting $a \\rightarrow \\infty$ ($E = 0$) yields local parabolic escape velocit
        ========================================================================== */
     const Auth = (() => {
       const USERS = 'universe_users', SESSION = 'universe_session';
-      const KEYS = ['level', 'read_topics', 'bookmarks', 'recent', 'notes', 'quiz_stats', 'streak'].map((k) => 'universe_' + k);
+      const KEYS = ['level', 'read_topics', 'bookmarks', 'recent', 'notes', 'quiz_stats', 'streak', 'log'].map((k) => 'universe_' + k);
       const users = () => { try { return JSON.parse(localStorage.getItem(USERS) || '{}'); } catch (_) { return {}; } };
       const toHex = (b) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
       async function hash(pw, saltHex) {
@@ -2136,6 +2132,7 @@ Setting $a \\rightarrow \\infty$ ($E = 0$) yields local parabolic escape velocit
       bookmarks: JSON.parse(UStore.get('universe_bookmarks') || '["sun", "sagittarius-a-star", "jwst"]'),
       recentTopics: JSON.parse(UStore.get('universe_recent') || '["what-is-space", "sun"]'),
       notes: JSON.parse(UStore.get('universe_notes') || '{}'),
+      log: JSON.parse(UStore.get('universe_log') || '{}'),
       quizStats: JSON.parse(UStore.get('universe_quiz_stats') || '{"completed": 0, "bestScore": 0}'),
       streak: JSON.parse(UStore.get('universe_streak') || '{"days": 0, "lastDate": ""}'),
       qualityTier: prefersReducedMotion ? 'low' : (isMobile ? 'medium' : 'high'),
@@ -2179,6 +2176,7 @@ Setting $a \\rightarrow \\infty$ ($E = 0$) yields local parabolic escape velocit
       UStore.set('universe_bookmarks', JSON.stringify(STATE.bookmarks));
       UStore.set('universe_recent', JSON.stringify(STATE.recentTopics));
       UStore.set('universe_notes', JSON.stringify(STATE.notes));
+      UStore.set('universe_log', JSON.stringify(STATE.log));
       UStore.set('universe_quiz_stats', JSON.stringify(STATE.quizStats));
       updateShellChrome();
     }
@@ -2211,6 +2209,7 @@ Setting $a \\rightarrow \\infty$ ($E = 0$) yields local parabolic escape velocit
     function markTopicRead(topicId) {
       if (!STATE.readTopics.includes(topicId)) {
         STATE.readTopics.push(topicId);
+        logActivity();
       }
       STATE.recentTopics = [topicId, ...STATE.recentTopics.filter((id) => id !== topicId)].slice(0, 6);
       persistState();
@@ -2558,6 +2557,7 @@ Setting $a \\rightarrow \\infty$ ($E = 0$) yields local parabolic escape velocit
     let tourTimer = null;
 
     function cleanupActiveViewResources() {
+      if (window.AGX) AGX.stop();
       if (activeCanvasRaf) {
         cancelAnimationFrame(activeCanvasRaf);
         activeCanvasRaf = null;
@@ -2624,6 +2624,15 @@ Setting $a \\rightarrow \\infty$ ($E = 0$) yields local parabolic escape velocit
         case 'bookmarks':
           renderBookmarksView();
           break;
+        case 'live':
+          renderLiveView();
+          break;
+        case 'deep':
+          renderDeepView(param);
+          break;
+        case 'progress':
+          renderProgressView();
+          break;
         default:
           renderDashboardView();
       }
@@ -2682,6 +2691,7 @@ Setting $a \\rightarrow \\infty$ ($E = 0$) yields local parabolic escape velocit
       const news = STATE.liveCache.news;
 
       vp.innerHTML = `
+      ${kpiStrip()}
         <div class="space-y-6">
           <!-- Mission Control Header -->
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-purple-400/15">
@@ -4689,6 +4699,7 @@ function toggleOrreryScale() {
       if (index >= questions.length) {
         const pct = Math.round((score / questions.length) * 100);
         STATE.quizStats.completed += 1;
+        logActivity();
         if (pct > STATE.quizStats.bestScore) STATE.quizStats.bestScore = pct;
         persistState();
 
@@ -4813,6 +4824,271 @@ function toggleOrreryScale() {
     /* ==========================================================================
        17. ROUTE 10: COSMIC LOGBOOK & BOOKMARKS (#/bookmarks)
        ========================================================================== */
+
+    /* ==========================================================================
+       ANTARIKSH EXTRAS: activity log, KPI strip, My Progress, Live Sky, Deep Space 3D
+       ========================================================================== */
+    const ago = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    function logActivity() { const d = ago(0); STATE.log[d] = (STATE.log[d] || 0) + 1; }
+    const has3D = () => window.THREE && typeof THREE.REVISION === 'string';
+
+    function kpiStrip() {
+      const total = TOPICS.length, read = STATE.readTopics.length, pct = Math.round((read / total) * 100);
+      const week = [0, 1, 2, 3, 4, 5, 6].reduce((a, i) => a + (STATE.log[ago(i)] || 0), 0);
+      const tile = (icon, label, value, sub) => `<div class="solid-card rounded-2xl p-4"><div class="text-[10px] font-mono uppercase tracking-widest text-starlight-muted">${icon} ${label}</div><div class="font-display font-bold text-2xl text-starlight-primary mt-1">${value}</div><div class="text-xs text-starlight-secondary mt-0.5">${sub}</div></div>`;
+      return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem">
+        ${tile('📖', 'Topics read', read + '/' + total, pct + '% of the syllabus')}
+        ${tile('🔥', 'Streak', STATE.streak.days + (STATE.streak.days === 1 ? ' day' : ' days'), 'Consecutive study days')}
+        ${tile('🎯', 'Quiz best', STATE.quizStats.bestScore + '%', STATE.quizStats.completed + ' quizzes taken')}
+        ${tile('📅', 'This week', week + '/5', 'reads + quizzes toward your goal')}
+      </div>`;
+    }
+
+    function renderProgressView() {
+      const vp = document.getElementById('main-viewport');
+      const total = TOPICS.length, read = STATE.readTopics.length, pct = Math.round((read / total) * 100);
+      const C = 2 * Math.PI * 52;
+      const doms = CATEGORIES.map((c) => { const t = TOPICS.filter((x) => x.category === c.id), r = t.filter((x) => STATE.readTopics.includes(x.id)).length; return { c, n: t.length, r, p: t.length ? Math.round((r / t.length) * 100) : 0 }; });
+      const rank = pct >= 90 ? 'Cosmic Master' : pct >= 60 ? 'Astrophysicist' : pct >= 30 ? 'Explorer' : pct >= 10 ? 'Stargazer' : 'Rookie Observer';
+      const week = [0, 1, 2, 3, 4, 5, 6].reduce((a, i) => a + (STATE.log[ago(i)] || 0), 0);
+      let cells = '';
+      for (let i = 83; i >= 0; i--) { const d = ago(i), n = STATE.log[d] || 0; cells += `<i title="${d}: ${n} ${n === 1 ? 'activity' : 'activities'}" style="display:block;aspect-ratio:1;border-radius:3px;background:rgba(192,38,211,${n ? Math.min(0.3 + n * 0.2, 1) : 0.09})"></i>`; }
+      const order = doms.filter((d) => d.r > 0 && d.r < d.n).concat(doms.filter((d) => d.r === 0));
+      const next = order.slice(0, 4).map((d) => TOPICS.find((x) => x.category === d.c.id && !STATE.readTopics.includes(x.id))).filter(Boolean);
+      vp.innerHTML = `
+        <div class="space-y-6">
+          <div class="solid-card rounded-3xl p-6 sm:p-8">
+            <span class="text-xs font-mono uppercase tracking-widest text-fuchsia-300">Learner analytics</span>
+            <h1 class="font-syne font-extrabold text-2xl sm:text-4xl brand-gradient-text mt-1">My Progress</h1>
+            <p class="text-sm text-starlight-secondary mt-1">Saved separately for each account on this device.</p>
+          </div>
+          ${kpiStrip()}
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.5rem">
+            <div class="solid-card rounded-3xl p-5 sm:p-6">
+              <div style="display:flex;align-items:center;gap:1.25rem">
+                <svg width="124" height="124" viewBox="0 0 124 124"><circle cx="62" cy="62" r="52" fill="none" stroke="rgba(192,132,252,.15)" stroke-width="10"/><circle cx="62" cy="62" r="52" fill="none" stroke="#e879f9" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 62 62)" style="transition:stroke-dashoffset 1s"/><text x="62" y="68" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">${pct}%</text></svg>
+                <div><div class="text-[10px] font-mono uppercase tracking-widest text-starlight-muted">Current rank</div><div class="font-display font-bold text-xl text-starlight-primary">${rank}</div><div class="text-xs text-starlight-secondary mt-1">${total - read} topics to go</div></div>
+              </div>
+              <h2 class="font-display font-bold text-base text-starlight-primary mt-5 mb-3">By domain</h2>
+              <div class="space-y-3">${doms.map((d) => `<div><div class="flex justify-between text-xs text-starlight-secondary"><span>${d.c.icon} ${d.c.name}</span><span class="font-mono">${d.r}/${d.n}</span></div><div style="height:6px;border-radius:6px;background:rgba(192,132,252,.15);margin-top:4px"><div style="height:6px;border-radius:6px;width:${d.p}%;background:linear-gradient(90deg,#7c3aed,#e879f9);transition:width .8s"></div></div></div>`).join('')}</div>
+            </div>
+            <div class="space-y-6">
+              <div class="solid-card rounded-3xl p-5 sm:p-6">
+                <h2 class="font-display font-bold text-base text-starlight-primary">Activity · last 12 weeks</h2>
+                <div style="display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;margin-top:12px">${cells}</div>
+                <div class="text-xs text-starlight-secondary mt-3">Weekly goal: <b class="text-starlight-primary">${Math.min(week, 5)}/5</b> reads or quizzes</div>
+                <div style="height:6px;border-radius:6px;background:rgba(192,132,252,.15);margin-top:6px"><div style="height:6px;border-radius:6px;width:${Math.min(week / 5, 1) * 100}%;background:linear-gradient(90deg,#34d399,#38bdf8)"></div></div>
+              </div>
+              <div class="solid-card rounded-3xl p-5 sm:p-6">
+                <h2 class="font-display font-bold text-base text-starlight-primary">Next up for you</h2>
+                <div class="space-y-2 mt-3">${next.length ? next.map((t) => `<a href="#/topic/${t.id}" class="block px-3 py-2.5 rounded-xl bg-void-900 border border-purple-400/20 hover:border-fuchsia-400/60 transition text-sm text-starlight-primary">${t.title || t.name} <span class="text-fuchsia-300">→</span></a>`).join('') : '<div class="text-sm text-starlight-secondary">You have read everything. Try the Quiz Arena!</div>'}</div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    /* ---------- 3D engine helper (one scene at a time, fully cleaned up on route change) ---------- */
+    const AGX = (() => {
+      let raf = null, cleanups = [];
+      const stop = () => { if (raf) cancelAnimationFrame(raf); raf = null; cleanups.forEach((f) => { try { f(); } catch (_) {} }); cleanups = []; };
+      const glow = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
+      function stage(host, z, fov) {
+        host.innerHTML = '';
+        const W = () => host.clientWidth || 600, H = () => host.clientHeight || 400;
+        const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(fov, W() / H(), 0.1, 500); cam.position.z = z;
+        const rd = new THREE.WebGLRenderer({ antialias: true, alpha: true }); rd.setPixelRatio(Math.min(devicePixelRatio, 2)); rd.setSize(W(), H()); host.appendChild(rd.domElement);
+        const el = rd.domElement; el.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;cursor:grab';
+        const fr = [], api = { scene, cam, rd, frame: (f) => fr.push(f), onDrag: null, onWheel: null, W, H };
+        let down = false, lx = 0, ly = 0;
+        const pd = (e) => { down = true; lx = e.clientX; ly = e.clientY; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; };
+        const pm = (e) => { if (!down) return; api.onDrag && api.onDrag(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY; };
+        const pu = () => { down = false; el.style.cursor = 'grab'; };
+        const wh = (e) => { e.preventDefault(); api.onWheel && api.onWheel(e.deltaY); };
+        el.addEventListener('pointerdown', pd); el.addEventListener('pointermove', pm); el.addEventListener('pointerup', pu); el.addEventListener('pointercancel', pu); el.addEventListener('wheel', wh, { passive: false });
+        const rs = () => { rd.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
+        addEventListener('resize', rs);
+        const t0 = performance.now();
+        const loop = () => { raf = requestAnimationFrame(loop); const t = (performance.now() - t0) / 1000; fr.forEach((f) => f(t)); rd.render(scene, cam); };
+        loop();
+        cleanups.push(() => { removeEventListener('resize', rs); rd.dispose(); host.innerHTML = ''; });
+        return api;
+      }
+      return { stop, glow, stage, later: (f) => cleanups.push(f) };
+    })();
+
+    /* ---------- Live Sky ---------- */
+    const SHOWERS = [['Quadrantids', 12, 28, 1, 12, 1, 4, 110, '2003 EH1'], ['Lyrids', 4, 14, 4, 30, 4, 22, 18, 'Comet Thatcher'], ['Eta Aquariids', 4, 19, 5, 28, 5, 6, 50, 'Comet Halley'], ['Southern Delta Aquariids', 7, 12, 8, 23, 7, 30, 25, '96P/Machholz'], ['Perseids', 7, 17, 8, 24, 8, 12, 100, 'Comet Swift-Tuttle'], ['Draconids', 10, 6, 10, 10, 10, 8, 10, '21P/Giacobini-Zinner'], ['Orionids', 10, 2, 11, 7, 10, 21, 20, 'Comet Halley'], ['Taurids', 9, 28, 12, 2, 11, 5, 5, 'Comet Encke'], ['Leonids', 11, 6, 11, 30, 11, 17, 15, 'Comet Tempel-Tuttle'], ['Geminids', 12, 4, 12, 20, 12, 14, 150, 'Asteroid 3200 Phaethon'], ['Ursids', 12, 17, 12, 26, 12, 22, 10, 'Comet 8P/Tuttle']];
+    function showerInfo(sh, now) {
+      const [name, sm, sd, em, ed, pm, pd, zhr, parent] = sh, Y = now.getUTCFullYear(), t = now.getTime();
+      for (const y of [Y - 1, Y, Y + 1]) {
+        const sy = sm > em ? y - 1 : y, start = Date.UTC(sy, sm - 1, sd), end = Date.UTC(y, em - 1, ed, 23, 59), peak = Date.UTC(sm > em && pm >= sm ? sy : y, pm - 1, pd, 12);
+        if (end >= t) return { name, zhr, parent, start, end, peak, active: start <= t, days: Math.ceil((peak - t) / 864e5) };
+      }
+    }
+    const moonIllum = (d) => { const L = 29.530588853, age = (((d.getTime() / 864e5 - 10962.76) % L) + L) % L; return Math.round(((1 - Math.cos((2 * Math.PI * age) / L)) / 2) * 100); };
+
+    function meteorBanner(cv, rate) {
+      const g = cv.getContext('2d'); let W = (cv.width = cv.clientWidth), H = (cv.height = cv.clientHeight), ms = [], r;
+      const loop = () => {
+        g.clearRect(0, 0, W, H);
+        if (Math.random() < rate) ms.push({ x: Math.random() * W * 1.3, y: -10, v: 7 + Math.random() * 8, l: 70 + Math.random() * 100, a: 1 });
+        ms = ms.filter((m) => m.a > 0 && m.y < H + 60);
+        ms.forEach((m) => { const dx = -m.v * 0.6, dy = m.v, tx = m.x - (dx * m.l) / m.v, ty = m.y - (dy * m.l) / m.v, gr = g.createLinearGradient(m.x, m.y, tx, ty); gr.addColorStop(0, 'rgba(255,255,255,' + m.a + ')'); gr.addColorStop(1, 'rgba(192,132,252,0)'); g.strokeStyle = gr; g.lineWidth = 1.6; g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(tx, ty); g.stroke(); m.x += dx; m.y += dy; if (m.y > H * 0.6) m.a -= 0.04; });
+        r = requestAnimationFrame(loop);
+      };
+      loop(); return () => cancelAnimationFrame(r);
+    }
+
+    function renderLiveView() {
+      const vp = document.getElementById('main-viewport'), now = new Date();
+      const rows = SHOWERS.map((x) => showerInfo(x, now)).sort((a, b) => a.peak - b.peak), act = rows.filter((x) => x.active);
+      const fmt = (ms) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+      const tile = (id, l) => `<div class="rounded-xl bg-void-900 border border-purple-400/20 p-3"><div class="text-[10px] font-mono uppercase text-starlight-muted">${l}</div><div id="${id}" class="font-display font-bold text-sm text-starlight-primary mt-1">…</div></div>`;
+      vp.innerHTML = `
+        <div class="space-y-6">
+          <div class="solid-card rounded-3xl p-6 sm:p-8" style="position:relative;overflow:hidden">
+            <canvas id="meteor-cv" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+            <div style="position:relative">
+              <span class="text-xs font-mono uppercase tracking-widest text-emerald-300">● Live now</span>
+              <h1 class="font-syne font-extrabold text-2xl sm:text-4xl brand-gradient-text mt-1">Live Sky &amp; Space Events</h1>
+              <p class="text-sm text-starlight-secondary mt-1">${act.length ? 'Meteors falling now: ' + act.map((x) => x.name).join(', ') : 'No major meteor shower is active tonight.'} · Moon ${moonIllum(now)}% lit</p>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.5rem">
+            <div class="solid-card rounded-3xl p-5">
+              <h2 class="font-display font-bold text-base text-starlight-primary">🛰 International Space Station · live orbit</h2>
+              <div id="iss-globe" style="height:400px;position:relative;margin:10px 0"></div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem">${tile('i-lat', 'Latitude')}${tile('i-lon', 'Longitude')}${tile('i-alt', 'Altitude')}${tile('i-vel', 'Speed')}${tile('i-vis', 'Lighting')}${tile('i-upd', 'Updated')}</div>
+              <p class="text-[10px] font-mono text-starlight-muted mt-2">Drag to rotate · scroll to zoom · data: wheretheiss.at · day/night follows the real Sun</p>
+            </div>
+            <div class="solid-card rounded-3xl p-5">
+              <h2 class="font-display font-bold text-base text-starlight-primary">☄ Meteor shower calendar</h2>
+              <div class="mt-3 space-y-2">${rows.map((x) => `<div class="rounded-xl bg-void-900 border ${x.active ? 'border-emerald-400/50' : 'border-purple-400/15'} px-3 py-2.5"><div class="flex justify-between gap-2"><b class="text-sm text-starlight-primary">${x.name}</b><span class="text-[10px] font-mono ${x.active ? 'text-emerald-300' : 'text-fuchsia-300'}">${x.active ? (x.days <= 0 ? 'ACTIVE · PAST PEAK' : 'ACTIVE NOW') : 'IN ' + Math.max(x.days, 0) + ' DAYS'}</span></div><div class="text-xs text-starlight-secondary mt-0.5">Peak ${fmt(x.peak)} · up to ${x.zhr}/hr · ${x.parent} · Moon ${moonIllum(new Date(x.peak))}% lit at peak</div></div>`).join('')}</div>
+            </div>
+          </div>
+          <div class="solid-card rounded-3xl p-5"><h2 class="font-display font-bold text-base text-starlight-primary">☄ Asteroids passing Earth today</h2><div id="neos" class="text-sm text-starlight-secondary mt-3">Loading NASA data…</div></div>
+        </div>`;
+      AGX.later(meteorBanner(document.getElementById('meteor-cv'), 0.03 + Math.min(act.reduce((a, x) => a + x.zhr, 0), 150) / 150 * 0.12));
+      const day = now.toISOString().slice(0, 10), neo = document.getElementById('neos');
+      fetch('https://api.nasa.gov/neo/rest/v1/feed?start_date=' + day + '&end_date=' + day + '&api_key=DEMO_KEY').then((r) => r.json()).then((j) => {
+        if (!document.body.contains(neo)) return;
+        const l = (j.near_earth_objects[day] || []).map((o) => ({ n: o.name.replace(/[()]/g, ''), d: Math.round((o.estimated_diameter.meters.estimated_diameter_min + o.estimated_diameter.meters.estimated_diameter_max) / 2), h: o.is_potentially_hazardous_asteroid, ld: +o.close_approach_data[0].miss_distance.lunar, v: Math.round(+o.close_approach_data[0].relative_velocity.kilometers_per_hour) })).sort((a, b) => a.ld - b.ld).slice(0, 6);
+        neo.innerHTML = l.length ? l.map((o) => `<div class="flex justify-between gap-3 py-2 border-b border-purple-400/10"><span><b class="text-starlight-primary">${o.n}</b> · ~${o.d} m${o.h ? ' · <span class="text-amber-300">potentially hazardous</span>' : ''}</span><span class="font-mono text-xs">${o.ld.toFixed(1)} Moon-distances · ${o.v.toLocaleString()} km/h</span></div>`).join('') : 'No close approaches listed for today.';
+      }).catch(() => { neo.textContent = 'Asteroid feed unavailable right now (rate limit or offline).'; });
+
+      const host = document.getElementById('iss-globe');
+      if (!has3D()) { host.textContent = '3D engine failed to load.'; return; }
+      const S = AGX.stage(host, 3.1, 40), R = 1;
+      const ll = (lat, lon, r) => { const a = (lat * Math.PI) / 180, b = (lon * Math.PI) / 180; return new THREE.Vector3(r * Math.cos(a) * Math.cos(b), r * Math.sin(a), -r * Math.cos(a) * Math.sin(b)); };
+      const earth = new THREE.Group(); S.scene.add(earth);
+      const gc = document.createElement('canvas'); gc.width = 1024; gc.height = 512; const g = gc.getContext('2d');
+      g.fillStyle = '#071226'; g.fillRect(0, 0, 1024, 512); g.strokeStyle = 'rgba(120,170,255,.3)';
+      for (let i = 0; i <= 24; i++) { g.beginPath(); g.moveTo((i * 1024) / 24, 0); g.lineTo((i * 1024) / 24, 512); g.stroke(); }
+      for (let j = 0; j <= 12; j++) { g.beginPath(); g.moveTo(0, (j * 512) / 12); g.lineTo(1024, (j * 512) / 12); g.stroke(); }
+      const mat = new THREE.MeshPhongMaterial({ map: new THREE.CanvasTexture(gc), shininess: 6 });
+      earth.add(new THREE.Mesh(new THREE.SphereGeometry(R, 64, 48), mat));
+      new THREE.TextureLoader().setCrossOrigin('anonymous').load('https://upload.wikimedia.org/wikipedia/commons/c/cd/Land_ocean_ice_2048.jpg', (tx) => { mat.map = tx; mat.needsUpdate = true; });
+      const dn = (now.getTime() - Date.UTC(now.getUTCFullYear(), 0, 0)) / 864e5, dec = -23.44 * Math.cos(((2 * Math.PI) / 365) * (dn + 10)), hr = now.getUTCHours() + now.getUTCMinutes() / 60;
+      const sun = new THREE.DirectionalLight(0xffffff, 1.25); sun.position.copy(ll(dec, -(hr - 12) * 15, 6)); earth.add(sun);
+      S.scene.add(new THREE.AmbientLight(0x7f93c4, 0.85));
+      S.scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.12, 48, 32), new THREE.ShaderMaterial({ transparent: true, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false, vertexShader: 'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 n;void main(){float i=pow(.72-dot(n,vec3(0.,0.,1.)),3.);gl_FragColor=vec4(.3,.55,1.,1.)*i;}' })));
+      const sp = []; for (let i = 0; i < 900; i++) { const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(30); sp.push(v.x, v.y, v.z); }
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); S.scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.08, color: 0xffffff })));
+      const gl = AGX.glow(), mk = new THREE.Sprite(new THREE.SpriteMaterial({ map: gl, color: 0xffe08a, blending: THREE.AdditiveBlending, depthWrite: false })), ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: gl, color: 0xff7ad9, transparent: true, depthWrite: false }));
+      earth.add(mk); earth.add(ring); mk.visible = ring.visible = false;
+      let trackLine = null, target = null, follow = true;
+      S.onDrag = (dx, dy) => { follow = false; earth.rotation.y += dx * 0.006; earth.rotation.x = Math.max(-1.3, Math.min(1.3, earth.rotation.x + dy * 0.006)); };
+      S.onWheel = (dy) => { S.cam.position.z = Math.max(1.7, Math.min(6, S.cam.position.z + dy * 0.003)); };
+      S.frame((t) => {
+        const k = 0.3 + 0.1 * Math.sin(t * 3); mk.scale.set(k, k, 1); const q = 0.15 + ((t * 0.6) % 1) * 0.5; ring.scale.set(q, q, 1); ring.material.opacity = 1 - (q - 0.15) / 0.5;
+        if (follow && target) { earth.rotation.y += (target.y - earth.rotation.y) * 0.05; earth.rotation.x += (target.x - earth.rotation.x) * 0.05; }
+      });
+      const poll = () => fetch('https://api.wheretheiss.at/v1/satellites/25544').then((r) => r.json()).then((d) => {
+        if (!document.getElementById('i-lat')) return;
+        const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        set('i-lat', d.latitude.toFixed(2) + '°'); set('i-lon', d.longitude.toFixed(2) + '°'); set('i-alt', Math.round(d.altitude) + ' km'); set('i-vel', Math.round(d.velocity).toLocaleString() + ' km/h'); set('i-vis', d.visibility); set('i-upd', new Date(d.timestamp * 1000).toLocaleTimeString());
+        const p = ll(d.latitude, d.longitude, 1.06); mk.position.copy(p); ring.position.copy(p); mk.visible = ring.visible = true;
+        target = { y: Math.atan2(-p.x, p.z), x: (d.latitude * Math.PI) / 180 * 0.7 };
+        if (!trackLine) { const ts = []; for (let i = -5; i <= 4; i++) ts.push(Math.floor(d.timestamp + i * 600)); fetch('https://api.wheretheiss.at/v1/satellites/25544/positions?timestamps=' + ts.join(',') + '&units=kilometers').then((r) => r.json()).then((arr) => { const c = new THREE.CatmullRomCurve3(arr.map((a) => ll(a.latitude, a.longitude, 1.04))); trackLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(160)), new THREE.LineBasicMaterial({ color: 0xff7ad9, transparent: true, opacity: 0.85 })); earth.add(trackLine); }).catch(() => {}); }
+      }).catch(() => {});
+      poll(); const iv = setInterval(poll, 5000); AGX.later(() => clearInterval(iv));
+    }
+
+    /* ---------- Deep Space 3D: black hole, nebula, constellation sky ---------- */
+    const CON = {
+      Orion: { s: 'Betelgeuse,5.919,7.41,0.5;Rigel,5.242,-8.2,0.13;Bellatrix,5.419,6.35,1.64;Mintaka,5.533,-0.3,2.23;Alnilam,5.604,-1.2,1.69;Alnitak,5.679,-1.94,1.77;Saiph,5.796,-9.67,2.06;Meissa,5.586,9.93,3.3', l: 'Betelgeuse-Alnitak,Bellatrix-Mintaka,Alnitak-Saiph,Mintaka-Rigel,Saiph-Rigel,Alnitak-Alnilam,Alnilam-Mintaka,Betelgeuse-Meissa,Meissa-Bellatrix' },
+      'Ursa Major': { s: 'Dubhe,11.062,61.75,1.8;Merak,11.031,56.38,2.37;Phecda,11.897,53.69,2.44;Megrez,12.257,57.03,3.31;Alioth,12.9,55.96,1.76;Mizar,13.399,54.93,2.23;Alkaid,13.792,49.31,1.85', l: 'Dubhe-Merak,Merak-Phecda,Phecda-Megrez,Megrez-Dubhe,Megrez-Alioth,Alioth-Mizar,Mizar-Alkaid' },
+      Cassiopeia: { s: 'Caph,0.153,59.15,2.28;Schedar,0.675,56.54,2.24;Gamma Cas,0.945,60.72,2.47;Ruchbah,1.43,60.24,2.68;Segin,1.907,63.67,3.37', l: 'Caph-Schedar,Schedar-Gamma Cas,Gamma Cas-Ruchbah,Ruchbah-Segin' },
+      Cygnus: { s: 'Deneb,20.69,45.28,1.25;Sadr,20.37,40.26,2.2;Albireo,19.512,27.96,3.18;Gienah,20.77,33.97,2.48;Delta Cyg,19.75,45.13,2.87', l: 'Deneb-Sadr,Sadr-Albireo,Gienah-Sadr,Sadr-Delta Cyg' },
+      Scorpius: { s: 'Antares,16.49,-26.43,1.06;Dschubba,16.005,-22.62,2.32;Acrab,16.091,-19.81,2.62;Sigma Sco,16.353,-25.59,2.89;Tau Sco,16.598,-28.22,2.82;Epsilon Sco,16.836,-34.29,2.29;Mu Sco,16.865,-38.05,3.04;Zeta Sco,16.91,-42.36,3.62;Eta Sco,17.203,-43.24,3.33;Sargas,17.622,-42.99,1.87;Kappa Sco,17.708,-39.03,2.41;Shaula,17.56,-37.1,1.62;Lesath,17.513,-37.3,2.69', l: 'Dschubba-Acrab,Dschubba-Sigma Sco,Sigma Sco-Antares,Antares-Tau Sco,Tau Sco-Epsilon Sco,Epsilon Sco-Mu Sco,Mu Sco-Zeta Sco,Zeta Sco-Eta Sco,Eta Sco-Sargas,Sargas-Kappa Sco,Kappa Sco-Shaula,Shaula-Lesath' },
+      Crux: { s: 'Acrux,12.443,-63.1,0.77;Mimosa,12.795,-59.69,1.25;Gacrux,12.519,-57.11,1.64;Delta Cru,12.252,-58.75,2.8', l: 'Acrux-Gacrux,Mimosa-Delta Cru' },
+      Leo: { s: 'Regulus,10.14,11.97,1.35;Denebola,11.818,14.57,2.14;Algieba,10.333,19.84,2.08;Zosma,11.235,20.52,2.56;Chertan,11.237,15.43,3.33;Adhafera,10.278,23.42,3.44;Rasalas,9.879,26.01,3.88;Eta Leo,10.122,16.76,3.5', l: 'Regulus-Eta Leo,Eta Leo-Algieba,Algieba-Adhafera,Adhafera-Rasalas,Regulus-Chertan,Chertan-Denebola,Denebola-Zosma,Zosma-Algieba,Zosma-Chertan' },
+      Lyra: { s: 'Vega,18.615,38.78,0.03;Sheliak,18.835,33.36,3.52;Sulafat,18.982,32.69,3.25;Delta Lyr,18.908,36.9,4.3;Zeta Lyr,18.746,37.6,4.34', l: 'Vega-Zeta Lyr,Zeta Lyr-Delta Lyr,Delta Lyr-Sulafat,Sulafat-Sheliak,Sheliak-Zeta Lyr' }
+    };
+
+    function renderDeepView(mode) {
+      mode = ['blackhole', 'nebula', 'sky'].includes(mode) ? mode : 'blackhole';
+      const vp = document.getElementById('main-viewport');
+      const info = { blackhole: ['Black hole', 'A stylised supermassive black hole: event horizon, glowing accretion disk with Doppler brightening, and the lensed halo that wraps over and under it. Drag to orbit, scroll to zoom. This is an artistic simulation, not a ray-traced render.'], nebula: ['Nebula', 'A glowing stellar nursery built from thousands of luminous gas particles. Drag to rotate through the cloud and scroll to fly in.'], sky: ['Constellations', 'A planetarium sky using real star positions (right ascension and declination) for 8 famous constellations, with an RA/Dec grid. Drag to look around, scroll to zoom, tap a name to fly there. Live phone-sensor mode and the other 80 constellations are not included yet.'] }[mode];
+      const tab = (m, l) => `<a href="#/deep/${m}" class="px-4 py-2 rounded-xl text-sm ${mode === m ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-semibold' : 'text-starlight-secondary hover:text-white'}">${l}</a>`;
+      vp.innerHTML = `
+        <div class="space-y-6">
+          <div class="solid-card rounded-3xl p-6 sm:p-8"><span class="text-xs font-mono uppercase tracking-widest text-fuchsia-300">Interactive 3D</span><h1 class="font-syne font-extrabold text-2xl sm:text-4xl brand-gradient-text mt-1">Deep Space</h1><div class="flex flex-wrap gap-2 mt-4">${tab('blackhole', '🕳 Black hole')}${tab('nebula', '🌌 Nebula')}${tab('sky', '✨ Constellations')}</div></div>
+          <div class="solid-card rounded-3xl p-3 sm:p-4"><div id="deep-host" style="height:min(70vh,560px);position:relative;border-radius:1rem;overflow:hidden;background:#04020b"></div>
+            ${mode === 'sky' ? `<div class="flex flex-wrap gap-2 mt-3">${Object.keys(CON).map((n) => `<button data-con="${n}" class="px-3 py-1.5 rounded-lg bg-void-900 border border-purple-400/25 text-xs font-mono text-purple-300 hover:border-fuchsia-400/60 transition">${n}</button>`).join('')}<button data-tog="lines" class="px-3 py-1.5 rounded-lg border border-emerald-400/40 text-xs font-mono text-emerald-300">Lines</button><button data-tog="labels" class="px-3 py-1.5 rounded-lg border border-emerald-400/40 text-xs font-mono text-emerald-300">Labels</button><button data-tog="grid" class="px-3 py-1.5 rounded-lg border border-emerald-400/40 text-xs font-mono text-emerald-300">Grid</button></div>` : ''}
+            <p class="text-xs text-starlight-secondary leading-relaxed mt-3"><b class="text-starlight-primary">${info[0]}:</b> ${info[1]}</p></div>
+        </div>`;
+      const host = document.getElementById('deep-host');
+      if (!has3D()) { host.textContent = '3D engine failed to load.'; return; }
+      const stars = (n, rad) => { const p = []; for (let i = 0; i < n; i++) { const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(rad); p.push(v.x, v.y, v.z); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); return g; };
+      if (mode === 'blackhole') {
+        const S = AGX.stage(host, 9, 45); let yaw = 0.4, pit = 0.3, dist = 9;
+        S.scene.add(new THREE.Points(stars(1800, 80), new THREE.PointsMaterial({ size: 0.25, color: 0xffffff })));
+        S.scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshBasicMaterial({ color: 0x000000 })));
+        const fs = 'varying vec2 u;uniform float t;uniform float ri;void main(){vec2 p=u-.5;float r=length(p)*2.;float a=atan(p.y,p.x);float k=clamp(1.-(r-ri)/(1.-ri),0.,1.);float band=.6+.4*sin(a*6.+t*2.5-r*22.);float dop=1.+.6*cos(a-1.2);vec3 c=mix(vec3(.95,.22,.04),vec3(1.,.93,.78),pow(k,3.));float al=smoothstep(ri,ri+.07,r)*(1.-smoothstep(.82,1.,r));gl_FragColor=vec4(c*(.5+1.7*k)*dop*(.75+.25*band),al);}';
+        const mkMat = (ri) => new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, uniforms: { t: { value: 0 }, ri: { value: ri } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: fs });
+        const dm = mkMat(0.3), hm = mkMat(0.36), disk = new THREE.Mesh(new THREE.RingGeometry(1.5, 5, 160, 1), dm), halo = new THREE.Mesh(new THREE.RingGeometry(1.04, 2.9, 160, 1), hm), pr = new THREE.Mesh(new THREE.RingGeometry(1.02, 1.09, 128, 1), new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+        disk.rotation.x = -Math.PI / 2; S.scene.add(disk, halo, pr);
+        S.onDrag = (dx, dy) => { yaw -= dx * 0.006; pit = Math.max(-1.3, Math.min(1.3, pit + dy * 0.006)); };
+        S.onWheel = (dy) => { dist = Math.max(4, Math.min(22, dist + dy * 0.01)); };
+        S.frame((t) => { dm.uniforms.t.value = hm.uniforms.t.value = t; S.cam.position.set(dist * Math.cos(pit) * Math.sin(yaw), dist * Math.sin(pit), dist * Math.cos(pit) * Math.cos(yaw)); S.cam.lookAt(0, 0, 0); halo.quaternion.copy(S.cam.quaternion); pr.quaternion.copy(S.cam.quaternion); });
+      } else if (mode === 'nebula') {
+        const S = AGX.stage(host, 16, 55), gl = AGX.glow(), grp = new THREE.Group(); S.scene.add(grp); let dist = 16;
+        const cloud = (n, col, spread, size, op) => { const p = [], c = [], k = new THREE.Color(col); for (let i = 0; i < n; i++) { const r = Math.pow(Math.random(), 0.6) * spread, th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1), j = 0.7 + Math.random() * 0.6; p.push(r * Math.sin(ph) * Math.cos(th) * 1.4, r * Math.cos(ph) * 0.7, r * Math.sin(ph) * Math.sin(th)); c.push(k.r * j, k.g * j, k.b * j); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return new THREE.Points(g, new THREE.PointsMaterial({ size, map: gl, vertexColors: true, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending })); };
+        grp.add(cloud(2600, 0xc026d3, 8, 1.4, 0.5), cloud(2600, 0x3b82f6, 10, 1.2, 0.45), cloud(1400, 0xfb923c, 3.5, 1, 0.6), cloud(700, 0xffffff, 14, 0.35, 0.9));
+        S.onDrag = (dx, dy) => { grp.rotation.y += dx * 0.005; grp.rotation.x += dy * 0.005; };
+        S.onWheel = (dy) => { dist = Math.max(5, Math.min(30, dist + dy * 0.01)); S.cam.position.z = dist; };
+        S.frame((t) => { grp.rotation.y += 0.0012; grp.rotation.z = Math.sin(t * 0.1) * 0.05; });
+      } else {
+        const S = AGX.stage(host, 0, 60); S.cam.position.set(0, 0, 0);
+        const dirv = (ra, dec, r) => { const a = (ra * Math.PI) / 12, d = (dec * Math.PI) / 180; return new THREE.Vector3(r * Math.cos(d) * Math.cos(a), r * Math.sin(d), -r * Math.cos(d) * Math.sin(a)); };
+        S.scene.add(new THREE.Points(stars(2600, 60), new THREE.PointsMaterial({ size: 1.3, sizeAttenuation: false, color: 0x9fb4ff, transparent: true, opacity: 0.8 })));
+        const gp = []; for (let h = 0; h < 24; h += 2) for (let d = -90; d < 90; d += 6) gp.push(dirv(h, d, 49), dirv(h, d + 6, 49)); for (let d = -60; d <= 60; d += 30) for (let a = 0; a < 24; a += 0.4) gp.push(dirv(a, d, 49), dirv(a + 0.4, d, 49));
+        const grid = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gp), new THREE.LineBasicMaterial({ color: 0x3b4a7a, transparent: true, opacity: 0.35 })); S.scene.add(grid);
+        const gl = AGX.glow(), lp = [], labels = [], cen = {}, lineGrp = new THREE.Group(); S.scene.add(lineGrp);
+        Object.entries(CON).forEach(([name, c]) => {
+          const st = {}, sum = new THREE.Vector3();
+          c.s.split(';').forEach((r) => { const [n, ra, dec, mag] = r.split(','), v = dirv(+ra, +dec, 50); st[n] = v; sum.add(v); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: gl, color: 0xfff4e0, blending: THREE.AdditiveBlending, depthWrite: false })); const sz = 1.2 + Math.pow(2.2, (3.5 - +mag) / 1.6) * 0.9; sp.scale.set(sz, sz, 1); sp.position.copy(v); S.scene.add(sp); if (+mag < 1.4) labels.push({ v, text: n, small: true }); });
+          c.l.split(',').forEach((pr) => { const [a, b] = pr.split('-'); lp.push(st[a], st[b]); });
+          const cv = sum.clone().normalize(); cen[name] = { ra: ((Math.atan2(-cv.z, cv.x) * 12) / Math.PI + 24) % 24, dec: (Math.asin(cv.y) * 180) / Math.PI }; labels.push({ v: cv.clone().multiplyScalar(50), text: name });
+        });
+        const lines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lp), new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.7 })); lineGrp.add(lines);
+        const lbEl = labels.map((l) => { const d = document.createElement('div'); d.textContent = l.text; d.style.cssText = 'position:absolute;pointer-events:none;transform:translate(-50%,-130%);white-space:nowrap;font:' + (l.small ? '10px' : '600 12px') + ' ui-monospace,monospace;color:' + (l.small ? '#fde68a' : '#c4b5fd') + ';text-shadow:0 0 6px #000'; host.appendChild(d); return d; });
+        let ra = 5.6, dec = 0, tra = 5.6, tdec = 0, fov = 60, show = { lines: true, labels: true, grid: true };
+        const wrap = (x) => { while (x < -12) x += 24; while (x > 12) x -= 24; return x; };
+        S.onDrag = (dx, dy) => { ra = (ra + dx * 0.0028 * (fov / 60) * 3.8 + 24) % 24; dec = Math.max(-85, Math.min(85, dec + dy * 0.12 * (fov / 60))); tra = ra; tdec = dec; };
+        S.onWheel = (dy) => { fov = Math.max(15, Math.min(90, fov + dy * 0.04)); S.cam.fov = fov; S.cam.updateProjectionMatrix(); };
+        vp.querySelectorAll('[data-con]').forEach((b) => b.addEventListener('click', () => { tra = cen[b.dataset.con].ra; tdec = cen[b.dataset.con].dec; }));
+        vp.querySelectorAll('[data-tog]').forEach((b) => b.addEventListener('click', () => { show[b.dataset.tog] = !show[b.dataset.tog]; b.style.opacity = show[b.dataset.tog] ? 1 : 0.4; }));
+        S.frame(() => {
+          ra = (ra + wrap(tra - ra) * 0.06 + 24) % 24; dec += (tdec - dec) * 0.06;
+          S.cam.lookAt(dirv(ra, dec, 10)); lineGrp.visible = show.lines; grid.visible = show.grid;
+          labels.forEach((l, i) => { const v = l.v.clone().project(S.cam), e = lbEl[i]; const ok = show.labels && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05; e.style.display = ok ? 'block' : 'none'; if (ok) { e.style.left = ((v.x + 1) / 2) * S.W() + 'px'; e.style.top = ((1 - v.y) / 2) * S.H() + 'px'; } });
+        });
+      }
+    }
+
     function renderBookmarksView() {
       const vp = document.getElementById('main-viewport');
       const savedList = STATE.bookmarks.map((id) => TOPICS.find((t) => t.id === id)).filter(Boolean);
